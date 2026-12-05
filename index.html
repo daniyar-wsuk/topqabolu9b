@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Топтарға бөлу</title>
+<style>
+:root{
+  --o1:#1393d6;--o2:#0a4a8a;--o3:#05244d;--card:rgba(255,255,255,.93);--text:#10263b;--muted:#51677d;--chip:#fff;
+  --c1:#e8590c;--c2:#2b8a3e;--c3:#7048e8;--land:rgba(110,200,120,.32);--sand:rgba(235,210,140,.28);--line:rgba(255,255,255,.24);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--o1:#0b3a66;--o2:#06213f;--o3:#020b18;--card:rgba(14,30,50,.9);--text:#e8f1fa;--muted:#9db3c8;--chip:#14283f;--land:rgba(80,170,100,.25);--sand:rgba(200,170,100,.18);--line:rgba(255,255,255,.14)}
+}
+:root[data-theme="dark"]{--o1:#0b3a66;--o2:#06213f;--o3:#020b18;--card:rgba(14,30,50,.9);--text:#e8f1fa;--muted:#9db3c8;--chip:#14283f;--land:rgba(80,170,100,.25);--sand:rgba(200,170,100,.18);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;overflow-x:hidden;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);
+  background:radial-gradient(ellipse at 25% 0%,var(--o1),var(--o2) 55%,var(--o3));background-attachment:fixed}
+.map{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.spin{transform-origin:center;transform-box:fill-box;animation:rot 90s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.drift{animation:drift 40s linear infinite}
+@keyframes drift{from{transform:translateX(-30px)}50%{transform:translateX(30px)}to{transform:translateX(-30px)}}
+.plane{position:fixed;top:18%;left:-60px;z-index:1;font-size:26px;pointer-events:none;animation:fly 22s linear infinite}
+.plane.b{top:62%;font-size:20px;animation-duration:30s;animation-delay:-12s}
+@keyframes fly{to{transform:translateX(calc(100vw + 120px))}}
+.ship{position:fixed;bottom:6%;left:8%;z-index:1;font-size:26px;pointer-events:none;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+main{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:22px 16px 60px}
+h1{margin:0 0 4px;color:#fff;font-size:1.65rem;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+h1 .globe{display:inline-block;animation:rot 8s linear infinite}
+.sub{margin:0 0 14px;color:rgba(255,255,255,.88);font-size:.95rem}
+.btns{display:flex;gap:10px;margin-bottom:20px}
+button{flex:1;padding:12px 10px;border:0;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;background:#ffd43b;color:#3b2a00;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+button.alt{background:var(--card);color:var(--text)}
+button:active{transform:scale(.97)}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{position:relative;background:var(--card);border-radius:20px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.card header{padding:12px 16px;color:#fff;border-radius:20px 20px 0 0}
+.card header b{font-size:1.2rem;display:block}
+.card header small{opacity:.92;font-size:.8rem}
+.g1 header{background:linear-gradient(135deg,#f76707,#e03131)}
+.g2 header{background:linear-gradient(135deg,#37b24d,#1b7a3a)}
+.g3 header{background:linear-gradient(135deg,#845ef7,#4c2fc2)}
+.list{display:flex;flex-wrap:wrap;gap:8px;padding:14px 12px 16px;min-height:120px}
+.chip{position:relative;z-index:5;display:inline-block;border-radius:999px;background:var(--chip);border:2px solid;font-size:1rem;font-weight:600;will-change:transform}
+.chip .in{display:block;padding:6px 13px 6px 11px;white-space:nowrap}
+.chip.g1{border-color:var(--c1)}.chip.g2{border-color:var(--c2)}.chip.g3{border-color:var(--c3)}
+.chip .in::before{content:"📍";margin-right:4px;font-size:.85em}
+.chip.fl .in{animation:float 2.6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.cnt{color:#fff;text-align:center;margin-top:18px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){.spin,.drift,.plane,.ship,h1 .globe,.chip.fl .in{animation:none}}
+</style>
+</head>
+<body>
+<svg class="map" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g class="spin" fill="none" stroke="var(--line)" stroke-width="1.2" style="transform-origin:500px 500px">
+    <circle cx="500" cy="500" r="460"/>
+    <ellipse cx="500" cy="500" rx="330" ry="460"/><ellipse cx="500" cy="500" rx="180" ry="460"/><ellipse cx="500" cy="500" rx="60" ry="460"/>
+    <line x1="500" y1="40" x2="500" y2="960"/><line x1="40" y1="500" x2="960" y2="500"/>
+    <path d="M80 360 Q500 300 920 360"/><path d="M80 640 Q500 700 920 640"/><path d="M130 230 Q500 190 870 230"/><path d="M130 770 Q500 810 870 770"/>
+  </g>
+  <g class="drift">
+    <g fill="var(--land)">
+      <path d="M150 300 Q230 220 340 270 Q380 340 330 410 Q270 500 220 430 Q110 390 150 300Z"/>
+      <path d="M340 540 Q420 520 450 600 Q470 720 410 790 Q350 760 330 660Z"/>
+      <path d="M520 250 Q650 190 790 250 Q870 310 810 390 Q740 430 670 400 Q590 420 540 350Z"/>
+      <path d="M540 470 Q620 450 670 520 Q690 630 620 690 Q550 660 535 570Z"/>
+      <path d="M760 640 Q840 610 890 670 Q860 730 780 720Z"/>
+    </g>
+    <g fill="var(--sand)"><circle cx="600" cy="520" r="34"/><circle cx="700" cy="320" r="40"/><circle cx="260" cy="340" r="26"/></g>
+  </g>
+  <path d="M60 820 Q300 600 520 700 T940 380" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 9"/>
+  <path d="M90 200 Q380 120 560 260 T930 160" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 9"/>
+  <g transform="translate(860 150)" stroke="var(--line)" fill="none" stroke-width="2"><g class="spin"><circle r="46"/><path d="M0 -60 L11 0 L0 60 L-11 0Z"/><path d="M-60 0 L0 11 L60 0 L0 -11Z"/></g><text x="-6" y="-70" fill="var(--line)" stroke="none" font-size="18">N</text></g>
+</svg>
+<div class="plane">✈️</div><div class="plane b">🛩️</div><div class="ship">⛵</div>
+
+<main>
+  <h1><span class="globe">🌍</span> Топтарға бөлу</h1>
+  <p class="sub">Есімдер әлемге шашырап, өз топтарына жиналады</p>
+  <div class="btns"><button id="go">🧭 Жиналу</button><button id="sc" class="alt">💥 Шашу</button></div>
+  <div class="grid" id="grid"></div>
+  <p class="cnt" id="cnt"></p>
+</main>
+
+<script>
+var groups=[
+ {t:"1-топ",c:"g1",s:"",n:["Шұғыла","Айгерім","Сағыныш","Айзере","Айдос","Омар","Иса","Аслан"]},
+ {t:"2-топ",c:"g2",s:"",n:["Арайлым","Інжу","Айым","З.Кайсар","Абай","Рахман","Бақдаулет","Нұрбақ","П.Рамазан"]},
+ {t:"3-топ",c:"g3",s:"",n:["Айару","Аяла","У.Каусар","Бибіфатима","Расулхан","А.Рамазан","Нұрасыл","Нұрбақ"]}
+];
+var grid=document.getElementById("grid"),chips=[],total=0;
+groups.forEach(function(g){
+  var d=document.createElement("section");d.className="card "+g.c;
+  d.innerHTML="<header><b>"+g.t+"</b></header>";
+  var l=document.createElement("div");l.className="list";
+  g.n.forEach(function(x){
+    var c=document.createElement("span");c.className="chip "+g.c;
+    var i=document.createElement("span");i.className="in";i.textContent=x;
+    i.style.animationDelay=(-Math.random()*2.6)+"s";
+    c.appendChild(i);l.appendChild(c);chips.push(c);total++;
+  });
+  d.appendChild(l);grid.appendChild(d);
+});
+var cnt=document.getElementById("cnt"),timers=[],gathered=false;
+function rnd(a,b){return a+Math.random()*(b-a)}
+function clearT(){timers.forEach(clearTimeout);timers=[]}
+function base(prev){
+  chips.forEach(function(c){c.style.transition="none";c.style.transform="none"});
+  void document.body.offsetWidth;
+  var sx=window.pageXOffset,sy=window.pageYOffset;
+  var b=chips.map(function(c){var r=c.getBoundingClientRect();return{x:r.left+sx,y:r.top+sy,w:r.width,h:r.height}});
+  chips.forEach(function(c,i){c.style.transform=prev[i]});
+  void document.body.offsetWidth;
+  return b;
+}
+function scatter(instant){
+  clearT();gathered=false;cnt.textContent="";
+  var prev=chips.map(function(c){return c.style.transform||"none"});
+  var b=base(prev);
+  var W=document.documentElement.clientWidth,H=Math.max(document.documentElement.scrollHeight,window.innerHeight);
+  chips.forEach(function(c,i){
+    var tx=rnd(6,Math.max(10,W-b[i].w-6))-b[i].x;
+    var ty=rnd(40,Math.max(60,H-b[i].h-30))-b[i].y;
+    c.classList.add("fl");
+    c.style.transition=instant?"none":"transform .9s cubic-bezier(.2,.9,.3,1.2) "+(i*25)+"ms";
+    c.style.transform="translate("+tx+"px,"+ty+"px) rotate("+rnd(-22,22)+"deg)";
+  });
+}
+function gather(){
+  clearT();gathered=true;var done=0;cnt.textContent="";
+  chips.forEach(function(c,i){
+    c.style.transition="transform 1.15s cubic-bezier(.34,1.56,.64,1) "+(i*70)+"ms";
+    c.style.transform="none";
+    timers.push(setTimeout(function(){c.classList.remove("fl");done++;cnt.textContent="Жиналды: "+done+" / "+total;if(done===total)cnt.textContent="🎉 Барлығы өз топтарында!"},i*70+900));
+  });
+}
+document.getElementById("go").onclick=gather;
+document.getElementById("sc").onclick=function(){scatter(false)};
+window.addEventListener("resize",function(){if(gathered)chips.forEach(function(c){c.style.transition="none";c.style.transform="none"})});
+function start(){scatter(true);timers.push(setTimeout(gather,1800))}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(start);else window.addEventListener("load",start);
+</script>
+</body>
+</html>
